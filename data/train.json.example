@@ -1,0 +1,12 @@
+[
+  {
+    "instruction": "How do I reset my Windows 10 password?",
+    "input": "User is locked out, has a local account.",
+    "output": "1. Restart into Safe Mode...\n2. Use command prompt 'net user'..."
+  },
+  {
+    "instruction": "My laptop is not charging.",
+    "input": "Dell XPS 13, adapter light is off.",
+    "output": "Check the wall outlet first. Then try a different charger..."
+  }
+]

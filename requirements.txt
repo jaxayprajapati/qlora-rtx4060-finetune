@@ -1,0 +1,29 @@
+# torch setup: pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+torch>=2.1.0
+torchvision
+torchaudio
+
+transformers==4.40.0
+datasets==2.19.0
+accelerate==0.29.3
+peft==0.10.0
+trl==0.8.6
+huggingface-hub>=0.20.0
+tokenizers>=0.15.0
+safetensors>=0.4.0
+
+bitsandbytes==0.43.1
+
+sentencepiece>=0.1.99
+protobuf>=3.20.0
+
+PyYAML>=6.0
+
+# optional
+# wandb>=0.16.0
+# tensorboard>=2.14.0
+
+scipy>=1.11.0
+numpy>=1.24.0
+tqdm>=4.65.0
+

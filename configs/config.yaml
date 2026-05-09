@@ -1,0 +1,95 @@
+# QLoRA Finetuning Config — Optimized for RTX 4060 (8 GB)
+# Target: ~5.5 GB peak VRAM
+
+
+model:
+  name: "mistralai/Mistral-7B-Instruct-v0.2"
+  # Alternatives if you want smaller/faster training:
+  # name: "TinyLlama/TinyLlama-1.1B-Chat-v1.0"   # fits in 2 GB VRAM, much faster
+  # name: "microsoft/phi-2"                        # 2.7B, excellent quality/size ratio
+  # name: "meta-llama/Llama-2-7b-hf"              # requires HF token (llama.ai request)
+  trust_remote_code: true
+  use_cache: false
+  pretraining_tp: 1
+
+quantization:
+  enabled: true
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_compute_dtype: "float16"
+  bnb_4bit_use_double_quant: true
+
+lora:
+  r: 8                          # rank — kept low to fit 8 GB; increase to 16 for more capacity
+  alpha: 16                     # scaling = alpha/r. Keep alpha = 2×r
+  dropout: 0.05
+  bias: "none"
+  task_type: "CAUSAL_LM"
+  # Layers to adapt
+  target_modules:
+    - "q_proj"
+    - "v_proj"
+    - "k_proj"
+    - "o_proj"
+  # Uncomment below to also adapt MLP layers (more expressive, more VRAM):
+  # target_modules:
+  #   - "q_proj"
+  #   - "v_proj"
+  #   - "k_proj"
+  #   - "o_proj"
+  #   - "gate_proj"
+  #   - "up_proj"
+  #   - "down_proj"
+
+data:
+  train_path: "data/train.json"
+  val_path: "data/val.json"
+  max_seq_length: 1024
+  val_split: 0.1                   # used only if val_path is not provided
+  dataset_format: "alpaca"         # alpaca | sharegpt | raw
+
+prompt:
+  # Mistral Instruct uses [INST] .. [/INST] format
+  # Our dataset is Alpaca-style so we wrap it in that format
+  template: "mistral_instruct"     # mistral_instruct | alpaca | chatml | llama2
+  add_eos_token: true
+
+training:
+  output_dir: "./outputs"
+  num_train_epochs: 3
+  # VRAM-conscious batch settings for 8 GB RTX 4060:
+  per_device_train_batch_size: 1   # keep at 1 for 8 GB
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 8   # effective batch = 1 × 8 = 8
+  gradient_checkpointing: true     # saves ~30% VRAM
+  learning_rate: 2.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.03
+  weight_decay: 0.001
+  max_grad_norm: 1.0
+  # Mixed precision — RTX 4060 supports fp16 and bf16
+  fp16: true
+  bf16: false                      # set true and fp16: false if you have Ampere/Ada GPU (RTX 30xx/40xx)
+  # Note: RTX 4060 IS Ada Lovelace — you can safely use bf16: true, fp16: false
+  # bf16 is slightly more numerically stable. Try both if you see NaN losses.
+  optim: "paged_adamw_32bit"       # paged optimizer reduces VRAM footprint significantly
+  dataloader_num_workers: 0        # Set to 0 on Windows to avoid multiprocessing pickles errors
+  group_by_length: true            # group similar-length sequences → fewer padding tokens → faster
+  logging_steps: 5
+  evaluation_strategy: "epoch"
+  save_strategy: "epoch"
+  save_total_limit: 2
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  report_to: "none"                # set "wandb" to log to Weights & Biases
+  seed: 42
+  # VRAM emergency brake — uncomment if you get OOM errors:
+  # max_steps: 200                 # limits training regardless of epochs
+
+inference:
+  max_new_tokens: 512
+  temperature: 0.7
+  top_p: 0.9
+  top_k: 50
+  repetition_penalty: 1.15
+  do_sample: true

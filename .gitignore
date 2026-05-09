@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# Weights & Outputs
+outputs/
+merged_model/
+*.bin
+*.pt
+*.pth
+*.safetensors
+*.json
+!data/*.json
+!configs/*.yaml
+
+# VS Code / IDE
+.vscode/
+.idea/
+.DS_Store
+
+# Data
+data/train.json
+data/val.json
+!data/train.json.example
+
+# Logs
+*.log
+batch_results.json
